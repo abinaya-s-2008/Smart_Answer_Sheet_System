@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | Exam Scan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* =====================================
+           STUDENT DASHBOARD
+        ===================================== */
+
+        .student-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .student-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .student-header h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .student-header p {
+            color: var(--muted);
+        }
+
+        /* Search and Result Cards */
+
+        .result-search,
+        .result-card {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .result-search h2,
+        .result-card h2 {
+            color: var(--text);
+            margin-bottom: 20px;
+        }
+
+        .result-search form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .result-search input,
+        .result-search select {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--background);
+            color: var(--text);
+            outline: none;
+        }
+
+        .result-search input:focus,
+        .result-search select:focus {
+            border-color: var(--primary);
+        }
+
+        .result-search button {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .result-search button:hover {
+            opacity: 0.9;
+        }
+
+        /* Student Details */
+
+        .student-details {
+            padding: 20px;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .student-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .meta-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .meta-item span {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .meta-item strong {
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        /* Summary */
+
+        .summary-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 15px 0 5px;
+            color: var(--muted);
+        }
+
+        /* Results Table */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 650px;
+        }
+
+        .result-table th,
+        .result-table td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            color: var(--text);
+        }
+
+        .result-table th {
+            color: var(--primary);
+            background: var(--background);
+        }
+
+        .result-table tr:hover td {
+            background: var(--background);
+        }
+
+        .message {
+            color: var(--muted);
+            margin-top: 15px;
+        }
+
+        /* =====================================
+           NAVBAR - SAME AS ADMIN DASHBOARD
+        ===================================== */
+
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar .logo h2 {
+            margin: 0;
+            color: var(--text);
+            font-size: 20px;
+        }
+
+        .navbar .logo span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text) !important;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .home-link:hover {
+            background: var(--primary);
+            color: white !important;
+            border-color: var(--primary);
+        }
+
+        /* =====================================
+           RESPONSIVE DESIGN
+        ===================================== */
+
+        @media(max-width: 600px) {
+
+            .student-container {
+                padding: 15px;
+                margin: 25px auto;
+            }
+
+            .result-card,
+            .result-search {
+                padding: 18px;
+            }
+
+            .navbar {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .nav-right {
+                gap: 8px;
+            }
+
+            .home-link {
+                padding: 9px 12px;
+            }
+
+            .result-search form {
+                flex-direction: column;
+            }
+
+            .result-search input,
+            .result-search select,
+            .result-search button {
+                width: 100%;
+            }
+
+            .summary-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================
+         NAVBAR
+    ====================================== -->
+
+    <header class="navbar">
+
+        <div class="logo">
+
+            <div class="logo-icon">ES</div>
+
+            <div>
+                <h2>EXAM SCAN</h2>
+                <span>Student Dashboard</span>
+            </div>
+
+        </div>
+
+        <div class="nav-right">
+
+            <button class="theme-toggle" id="themeToggle" type="button">
+                ☾ <span>Dark Mode</span>
+            </button>
+
+            <a href="{{ url_for('home') }}" class="home-link">
+                Home
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main class="student-container">
+
+        <section class="student-header">
+
+            <h1>Student Dashboard</h1>
+
+            <p>View your examination results</p>
+
+        </section>
+
+
+        <!-- RESULT SEARCH -->
+
+        <section class="result-search">
+
+            <h2>Check Your Results</h2>
+
+            <form method="POST"
+                  action="{{ url_for('student_dashboard') }}">
+
+                <input
+                    type="text"
+                    name="register_number"
+                    placeholder="Enter Register Number"
+                    value="{{ student.register_number if student else request.form.get('register_number', '') }}"
+                    maxlength="12"
+                    pattern="[0-9]{12}"
+                    required
+                >
+
+                <select name="exam_type">
+
+                    <option value="">All Exams</option>
+
+                    {% set options = exam_types if exam_types else ['CAT 1', 'CAT 2', 'CAT 3', 'Semester', 'Practical'] %}
+
+                    {% for et in options %}
+
+                        <option value="{{ et }}"
+                            {% if selected_exam_type == et %}selected{% endif %}>
+                            {{ et }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    View Results
+                </button>
+
+            </form>
+
+            {% if error %}
+
+                <p class="message">{{ error }}</p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- STUDENT RESULTS -->
+
+        {% if student %}
+
+        <section class="result-card">
+
+            <h2>Student Details</h2>
+
+            <div class="student-details">
+
+                <div class="student-meta-grid">
+                    <div class="meta-item">
+                        <span>Name</span>
+                        <strong>{{ student.student_name }}</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Register Number</span>
+                        <strong>{{ student.register_number }}</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Year</span>
+                        <strong>{{ student.year or "-" }}</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Branch</span>
+                        <strong>{{ student.branch or "-" }}</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Section</span>
+                        <strong>{{ student.section or "-" }}</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Semester</span>
+                        <strong>{{ student.semester or "-" }}</strong>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <h2>
+                Examination Results
+
+                {% if selected_exam_type %}
+                    ({{ selected_exam_type }})
+                {% endif %}
+
+            </h2>
+
+
+            {% if results %}
+
+            <div class="summary-row">
+
+                <span>
+                    <strong>Subjects:</strong>
+                    {{ results | length }}
+                </span>
+
+                <span>
+                    <strong>Total Marks:</strong>
+
+                    {{ results | sum(attribute='marks_obtained') }}
+                    /
+                    {{ results | sum(attribute='maximum_marks') }}
+
+                </span>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table class="result-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Subject Code</th>
+                            <th>Subject Name</th>
+                            <th>Exam</th>
+                            <th>Marks</th>
+                            <th>Maximum Marks</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for result in results %}
+
+                        <tr>
+
+                            <td>
+                                {{ result.subject.subject_code }}
+                            </td>
+
+                            <td>
+                                {{ result.subject.subject_name }}
+                            </td>
+
+                            <td>
+                                {{ result.examination.exam_type }}
+                            </td>
+
+                            <td>
+                                {{ result.marks_obtained }}
+                            </td>
+
+                            <td>
+                                {{ result.maximum_marks }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <p class="message">
+                    No published results available for this selection.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer>
+        © 2026 EXAM SCAN. Smart Examination Management System.
+    </footer>
+
+
+    <!-- SAME THEME SCRIPT AS ADMIN -->
+
+    <script src="{{ url_for('static', filename='js/script.js', v=2) }}"></script>
+
+</body>
+</html>

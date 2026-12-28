@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Marks | Exam Scan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 15px 5%;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* MAIN CONTAINER */
+        .dashboard-container {
+            width: 92%;
+            max-width: 1350px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .dashboard-header h1 {
+            margin-bottom: 10px;
+        }
+
+        /* ADD BUTTON */
+        .add-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        /* TABLE */
+        .table-card {
+            width: 100%;
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1320px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        th {
+            background: var(--background);
+        }
+
+        /* STATUS */
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .published {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .published-text {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        /* ACTION BUTTONS */
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-buttons form {
+            margin: 0;
+        }
+
+        .edit-btn,
+        .publish-btn,
+        .delete-btn {
+            display: inline-block;
+            padding: 9px 14px;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: var(--secondary);
+        }
+
+        .publish-btn {
+            background: var(--primary);
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .delete-btn:hover {
+            background: #b02a37;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+        }
+
+        /* RESPONSIVE */
+        @media(max-width: 600px) {
+            .dashboard-container {
+                width: 100%;
+                padding: 12px;
+                margin: 20px auto;
+            }
+
+            .table-card {
+                padding: 12px;
+            }
+
+            .navbar {
+                padding: 15px;
+            }
+
+            .nav-right {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">ES</div>
+
+        <div>
+            <h2>EXAM SCAN</h2>
+            <span>Admin Marks</span>
+        </div>
+    </div>
+
+    <div class="nav-right">
+
+        <button type="button" class="theme-toggle" id="themeToggle">
+            ☾ <span>Dark Mode</span>
+        </button>
+
+        <a href="{{ url_for('admin') }}" class="home-link">
+            Admin Dashboard
+        </a>
+
+    </div>
+
+</header>
+
+<main class="dashboard-container">
+
+    <section class="dashboard-header">
+
+        <h1>Student Marks Dashboard</h1>
+
+        <p>View and manage examination results</p>
+
+    </section>
+
+    <a href="{{ url_for('manage_marks') }}" class="add-btn">
+        + Add Student Marks
+    </a>
+
+    <section class="table-card">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Register Number</th>
+                    <th>Student Name</th>
+                    <th>Year</th>
+                    <th>Branch</th>
+                    <th>Section</th>
+                    <th>Semester</th>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Exam Type</th>
+                    <th>Marks</th>
+                    <th>Status</th>
+                    <th>Publish</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for mark in marks %}
+
+                <tr>
+
+                    <td>{{ mark.student.register_number }}</td>
+
+                    <td>{{ mark.student.student_name }}</td>
+
+                    <td>{{ mark.student.year or "-" }}</td>
+
+                    <td>{{ mark.student.branch or "-" }}</td>
+
+                    <td>{{ mark.student.section or "-" }}</td>
+
+                    <td>{{ mark.student.semester or "-" }}</td>
+
+                    <td>{{ mark.subject.subject_code }}</td>
+
+                    <td>{{ mark.subject.subject_name }}</td>
+
+                    <td>{{ mark.examination.exam_type }}</td>
+
+                    <td>
+                        {{ mark.marks_obtained }} /
+                        {{ mark.maximum_marks }}
+                    </td>
+
+                    <!-- STATUS COLUMN -->
+                    <td>
+
+                        {% if mark.is_published %}
+
+                            <span class="status published">
+                                Published
+                            </span>
+
+                        {% else %}
+
+                            <span class="status pending">
+                                Pending
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- PUBLISH COLUMN -->
+                    <td>
+
+                        {% if not mark.is_published %}
+
+                            <form method="POST"
+                                  action="{{ url_for('publish_mark', mark_id=mark.id) }}">
+
+                                <button type="submit"
+                                        class="publish-btn">
+                                    Publish
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <span class="published-text">
+                                Published
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- ACTION COLUMN -->
+                    <td>
+
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for('edit_marks', mark_id=mark.id) }}"
+                               class="edit-btn">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_marks', mark_id=mark.id) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this mark record?');">
+
+                                <button type="submit"
+                                        class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="13" class="empty-message">
+                        No student marks available.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js', v=2) }}"></script>
+
+</body>
+</html>

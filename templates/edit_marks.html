@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Marks | Exam Scan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 15px 5%;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .home-link {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #F1F5F9;
+            color: #6A5ACD;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .home-link:hover {
+            background: #E0E7FF;
+        }
+
+        body.dark .home-link {
+            background: #6A5ACD;
+            color: white;
+        }
+
+        body.dark .home-link:hover {
+            background: #5145A5;
+        }
+
+        /* EDIT CONTAINER */
+        .edit-container {
+            width: 90%;
+            max-width: 850px;
+            margin: 40px auto;
+        }
+
+        .edit-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .edit-card {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .error-message {
+            padding: 14px 16px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        body.dark .error-message {
+            background: #7f1d1d;
+            color: #fee2e2;
+        }
+
+        /* FORM */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--background);
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: 2px solid var(--primary);
+        }
+
+        /* SAVE BUTTON */
+        .save-btn {
+            display: block;
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .save-btn:hover {
+            opacity: 0.9;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* MOBILE */
+        @media(max-width: 600px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .edit-container {
+                width: 95%;
+                margin: 20px auto;
+            }
+
+            .edit-card {
+                padding: 20px;
+            }
+
+            .navbar {
+                padding: 15px;
+            }
+
+            .nav-right {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+
+        <div class="logo-icon">ES</div>
+
+        <div>
+            <h2>EXAM SCAN</h2>
+            <span>Edit Student Marks</span>
+        </div>
+
+    </div>
+
+    <div class="nav-right">
+
+        <button type="button" class="theme-toggle" id="themeToggle">
+            ☾ <span>Dark Mode</span>
+        </button>
+
+        <a href="{{ url_for('admin') }}" class="home-link">
+            Admin Dashboard
+        </a>
+
+    </div>
+
+</header>
+
+<main class="edit-container">
+
+    <section class="edit-header">
+
+        <h1>Edit Student Marks</h1>
+
+        <p>Update student and examination details</p>
+
+    </section>
+
+    <section class="edit-card">
+
+        {% if message %}
+            <div class="error-message">{{ message }}</div>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Student Name</label>
+
+                    <input type="text"
+                           name="student_name"
+                           value="{{ mark.student.student_name }}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Register Number</label>
+
+                    <input type="text"
+                           name="register_number"
+                           maxlength="12"
+                           pattern="[0-9]{12}"
+                           value="{{ mark.student.register_number }}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Year</label>
+
+                    <input type="text"
+                           name="year"
+                           placeholder="e.g. 1, 2, 3, 4 or III"
+                           value="{{ mark.student.year or '' }}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Branch</label>
+
+                    <input type="text"
+                           name="branch"
+                           placeholder="e.g. CSE, IT, AI&DS"
+                           value="{{ mark.student.branch or '' }}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Section</label>
+
+                    <input type="text"
+                           name="section"
+                           placeholder="e.g. A, B"
+                           value="{{ mark.student.section or '' }}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Semester</label>
+
+                    <input type="text"
+                           name="semester"
+                           placeholder="e.g. 1–8 or V"
+                           value="{{ mark.student.semester or '' }}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Subject Code</label>
+
+                    <input type="text"
+                           name="subject_code"
+                           value="{{ mark.subject.subject_code }}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Subject Name</label>
+
+                    <input type="text"
+                           name="subject_name"
+                           value="{{ mark.subject.subject_name }}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Exam Type</label>
+
+                    <select name="exam_type" required>
+
+                        <option value="CAT 1"
+                        {% if mark.examination.exam_type == 'CAT 1' %}selected{% endif %}>
+                            CAT 1
+                        </option>
+
+                        <option value="CAT 2"
+                        {% if mark.examination.exam_type == 'CAT 2' %}selected{% endif %}>
+                            CAT 2
+                        </option>
+
+                        <option value="CAT 3"
+                        {% if mark.examination.exam_type == 'CAT 3' %}selected{% endif %}>
+                            CAT 3
+                        </option>
+
+                        <option value="Semester"
+                        {% if mark.examination.exam_type == 'Semester' %}selected{% endif %}>
+                            Semester
+                        </option>
+
+                        <option value="Practical"
+                        {% if mark.examination.exam_type == 'Practical' %}selected{% endif %}>
+                            Practical
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Exam Date / Month</label>
+
+                    <input type="text"
+                           name="exam_date"
+                           value="{{ mark.examination.exam_date or '' }}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Marks Obtained</label>
+
+                    <input type="number"
+                           step="0.01"
+                           name="marks_obtained"
+                           value="{{ mark.marks_obtained }}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Maximum Marks</label>
+
+                    <input type="number"
+                           step="0.01"
+                           name="maximum_marks"
+                           value="{{ mark.maximum_marks }}"
+                           required>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+                Save Changes
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('admin_marks') }}" class="back-link">
+            ← Back to Student Marks
+        </a>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js', v=2) }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Marks | Exam Scan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 15px 5%;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .manage-container {
+            width: 92%;
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .manage-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .manage-card {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .status-message {
+            margin-bottom: 20px;
+            padding: 13px 16px;
+            border-radius: 8px;
+            background: var(--background);
+            border-left: 4px solid var(--primary);
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--background);
+            color: var(--text);
+            width: 100%;
+            font: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .submit-btn {
+            margin-top: 25px;
+            padding: 14px 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .manage-container {
+                width: 100%;
+                padding: 15px;
+                margin: 20px auto;
+            }
+
+            .manage-card {
+                padding: 20px;
+            }
+
+            .navbar {
+                padding: 15px;
+            }
+
+            .nav-right {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">ES</div>
+
+        <div>
+            <h2>EXAM SCAN</h2>
+            <span>Manage Student Marks</span>
+        </div>
+    </div>
+
+    <div class="nav-right">
+
+        <button type="button"
+                class="theme-toggle"
+                id="themeToggle">
+            ☾ <span>Dark Mode</span>
+        </button>
+
+        <a href="{{ url_for('admin') }}" class="home-link">
+            Admin Dashboard
+        </a>
+
+    </div>
+
+</header>
+
+<main class="manage-container">
+
+    <section class="manage-header">
+        <h1>Manage Student Marks</h1>
+        <p>Add student details and examination marks</p>
+    </section>
+
+    <section class="manage-card">
+
+        {% if message %}
+            <div class="status-message">{{ message }}</div>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('manage_marks') }}">
+
+            <h2>Student Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Student Name</label>
+                    <input type="text"
+                           name="student_name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Register Number</label>
+                    <input type="text"
+                           name="register_number"
+                           maxlength="12"
+                           pattern="[0-9]{12}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Year</label>
+                    <input type="text"
+                           name="year"
+                           placeholder="e.g. 1, 2, 3, 4 or III">
+                </div>
+
+                <div class="form-group">
+                    <label>Branch</label>
+                    <input type="text"
+                           name="branch"
+                           placeholder="e.g. CSE, IT, AI&DS">
+                </div>
+
+                <div class="form-group">
+                    <label>Section</label>
+                    <input type="text"
+                           name="section"
+                           placeholder="e.g. A, B">
+                </div>
+
+                <div class="form-group">
+                    <label>Semester</label>
+                    <input type="text"
+                           name="semester"
+                           placeholder="e.g. 1–8 or V">
+                </div>
+
+            </div>
+
+            <h2 style="margin-top:30px;">Subject Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Subject Code</label>
+                    <input type="text"
+                           name="subject_code"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject Name</label>
+                    <input type="text"
+                           name="subject_name"
+                           required>
+                </div>
+
+            </div>
+
+            <h2 style="margin-top:30px;">Examination Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Examination Type</label>
+                    <select name="exam_type" required>
+                        <option value="">Select Exam</option>
+                        <option value="CAT 1">CAT 1</option>
+                        <option value="CAT 2">CAT 2</option>
+                        <option value="CAT 3">CAT 3</option>
+                        <option value="Semester">Semester</option>
+                        <option value="Practical">Practical</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Examination Date</label>
+                    <input type="date" name="exam_date">
+                </div>
+
+                <div class="form-group">
+                    <label>Marks Obtained</label>
+                    <input type="number"
+                           name="marks_obtained"
+                           min="0"
+                           step="0.5"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Maximum Marks</label>
+                    <input type="number"
+                           name="maximum_marks"
+                           min="1"
+                           value="100"
+                           required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Save Student & Marks
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js', v=2) }}"></script>
+
+</body>
+</html>

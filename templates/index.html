@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Exam Scan | Smart Examination System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <div class="logo-icon">ES</div>
+            <div>
+                <h2>EXAM SCAN</h2>
+                <span>Smart Examination System</span>
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeToggle">
+                ☾ <span>Dark Mode</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="hero">
+
+            <div class="hero-content">
+                <span class="tag">SMART EXAMINATION MANAGEMENT</span>
+
+                <h1>
+                    Smarter Exams.<br>
+                    <span>Better Management.</span>
+                </h1>
+
+                <p>
+                    An intelligent examination scanning and marks
+                    management platform. Scan answer sheets,
+                    manage student marks and access results easily.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="#portals" class="primary-btn">
+                        Get Started →
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="visual-card">
+                    <div class="document-icon">📄</div>
+                    <h3>Smart Scanning</h3>
+                    <p>Digital examination management</p>
+
+                    <div class="visual-line"></div>
+                    <div class="visual-line short"></div>
+
+                    <div class="scan-status">
+                        <span class="status-dot"></span>
+                        Ready to scan
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="portals" id="portals">
+
+            <div class="section-heading">
+                <span>GET STARTED</span>
+                <h2>Choose Your Portal</h2>
+                <p>Select your role to continue to the examination system.</p>
+            </div>
+
+            <div class="portal-grid">
+
+                <div class="portal-card admin-card">
+                    <div class="portal-icon">▣</div>
+
+                    <span class="portal-label">ADMINISTRATION</span>
+
+                    <h3>Admin Portal</h3>
+
+                    <p>
+                        Scan and upload examination papers,
+                        verify extracted details, manage marks
+                        and export reports.
+                    </p>
+
+                    <button class="portal-btn"
+                            onclick="location.href='/admin'">
+                        Enter Admin Portal →
+                    </button>
+                </div>
+
+                <div class="portal-card student-card">
+                    <div class="portal-icon">♧</div>
+
+                    <span class="portal-label">STUDENT ACCESS</span>
+
+                    <h3>Student Portal</h3>
+
+                    <p>
+                        Select your examination, enter your
+                        register number and view your
+                        published examination results.
+                    </p>
+
+                    <button class="portal-btn"
+                            onclick="location.href='/student'">
+                        Enter Student Portal →
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 EXAM SCAN. Smart Examination Management System.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

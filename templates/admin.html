@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Exam Scan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .recent-table-wrap {
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        .recent-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .recent-table th,
+        .recent-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .recent-table th {
+            color: var(--primary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">ES</div>
+        <div>
+            <h2>EXAM SCAN</h2>
+            <span>Admin Dashboard</span>
+        </div>
+    </div>
+
+    <div class="nav-right">
+        <button class="theme-toggle" id="themeToggle" type="button">
+            ☾ <span>Dark Mode</span>
+        </button>
+
+        <a href="{{ url_for('home') }}" class="home-link">Home</a>
+    </div>
+
+</header>
+
+<main class="admin-container">
+
+    <section class="admin-welcome">
+        <div>
+            <span class="tag">ADMINISTRATION</span>
+            <h1>Admin Dashboard</h1>
+            <p>
+                Manage examination papers, upload answer sheets
+                and organize student marks.
+            </p>
+        </div>
+
+        <div class="welcome-icon">▣</div>
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">▤</div>
+            <p>Total Mark Records</p>
+            <h2>{{ total_marks | default(0) }}</h2>
+            <span>All examination records</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">♙</div>
+            <p>Total Students</p>
+            <h2>{{ total_students | default(0) }}</h2>
+            <span>Registered student records</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">✓</div>
+            <p>Published Marks</p>
+            <h2>{{ published_marks | default(0) }}</h2>
+            <span>Results available to students</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">◷</div>
+            <p>Pending Review</p>
+            <h2>{{ pending_marks | default(0) }}</h2>
+            <span>Awaiting verification</span>
+        </div>
+
+    </section>
+
+    <section class="admin-actions">
+
+        <div class="section-heading">
+            <span>QUICK ACTIONS</span>
+            <h2>Manage Examinations</h2>
+            <p>Choose an operation to continue.</p>
+        </div>
+
+        <div class="action-grid">
+
+            <div class="action-card">
+
+                <div class="action-icon">↑</div>
+
+                <h3>Upload Answer Sheet</h3>
+
+                <p>
+                    Upload answer sheet photos or PDF documents
+                    from your mobile phone or computer.
+                </p>
+
+                <button type="button"
+                        onclick="window.location.href='{{ url_for('upload_page') }}'">
+                    Upload Answer Sheet →
+                </button>
+
+            </div>
+
+            <div class="action-card">
+
+                <div class="action-icon">▦</div>
+
+                <h3>Manage Marks</h3>
+
+                <p>
+                    View student records, edit marks and
+                    publish verified examination results.
+                </p>
+
+                <button type="button"
+                        onclick="window.location.href='{{ url_for('admin_marks') }}'">
+                    View Records →
+                </button>
+
+            </div>
+
+            <div class="action-card">
+
+                <div class="action-icon">📊</div>
+
+                <h3>Export Excel</h3>
+
+                <p>
+                    Download all student examination records
+                    in Excel format for analysis.
+                </p>
+
+                <button type="button"
+                        onclick="window.location.href='{{ url_for('export_excel') }}'">
+                    Download Excel ↓
+                </button>
+
+            </div>
+
+            <div class="action-card">
+
+                <div class="action-icon">📄</div>
+
+                <h3>Export PDF</h3>
+
+                <p>
+                    Download a printable PDF report containing
+                    student marks and publication status.
+                </p>
+
+                <button type="button"
+                        onclick="window.location.href='{{ url_for('export_pdf') }}'">
+                    Download PDF ↓
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="recent-section">
+
+        <div>
+            <h2>Recent Uploads</h2>
+            <p>
+                Recently processed examination records.
+            </p>
+        </div>
+
+        {% if recent_marks %}
+            <div class="recent-table-wrap">
+                <table class="recent-table">
+                    <thead>
+                        <tr>
+                            <th>Register No</th>
+                            <th>Subject</th>
+                            <th>Exam</th>
+                            <th>Marks</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in recent_marks %}
+                        <tr>
+                            <td>{{ m.student.register_number }}</td>
+                            <td>{{ m.subject.subject_code }}</td>
+                            <td>{{ m.examination.exam_type }}</td>
+                            <td>{{ m.marks_obtained }} / {{ m.maximum_marks }}</td>
+                            <td>{{ "Published" if m.is_published else "Pending" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div>▤</div>
+                <h3>No Uploads Available</h3>
+                <p>
+                    Your uploaded examination papers
+                    will appear here.
+                </p>
+            </div>
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 EXAM SCAN. Smart Examination Management System.
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js', v=2) }}"></script>
+
+</body>
+</html>

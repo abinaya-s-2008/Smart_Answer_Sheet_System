@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Scanned Marks | Exam Scan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .verify-container {
+            width: min(900px, 94%);
+            margin: 35px auto;
+        }
+
+        .verify-card {
+            background: var(--surface);
+            color: var(--text);
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .verify-card h2 {
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .verify-card > p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .verify-note {
+            margin: 12px 0 22px;
+            padding: 12px;
+            background: var(--background);
+            border-left: 4px solid var(--accent);
+            border-radius: 6px;
+            color: var(--text);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: var(--background);
+            color: var(--text);
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--accent);
+        }
+
+        .form-group input[readonly] {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
+        .form-group input[type="date"] {
+            color-scheme: light;
+        }
+
+        body.dark .form-group input[type="date"] {
+            color-scheme: dark;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .section-heading {
+            margin: 25px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .ocr-label {
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .save-button,
+        .back-button {
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .save-button {
+            background: var(--primary);
+            color: white;
+        }
+
+        .save-button:hover {
+            opacity: 0.85;
+        }
+
+        .back-button {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .back-button:hover {
+            opacity: 0.85;
+        }
+
+        .success-message {
+            padding: 15px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .error-message {
+            padding: 15px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        body.dark .success-message {
+            background: #14532d;
+            color: #dcfce7;
+        }
+
+        body.dark .error-message {
+            background: #7f1d1d;
+            color: #fee2e2;
+        }
+
+        @media(max-width: 600px) {
+            .navbar {
+                padding: 0 5%;
+                gap: 8px;
+            }
+
+            .navbar .logo h2 {
+                font-size: 16px;
+            }
+
+            .nav-right {
+                gap: 8px;
+            }
+
+            .nav-right .home-link {
+                font-size: 12px;
+            }
+
+            .theme-toggle {
+                padding: 8px;
+                font-size: 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .verify-card {
+                padding: 18px;
+            }
+
+            .verify-container {
+                margin: 22px auto;
+            }
+
+            .button-row {
+                flex-direction: column;
+            }
+
+            .button-row a,
+            .button-row button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">ES</div>
+
+        <div>
+            <h2>EXAM SCAN</h2>
+            <span>Verify Scanned Marks</span>
+        </div>
+    </div>
+
+    <div class="nav-right">
+
+        <button class="theme-toggle" id="themeToggle" type="button">
+            ☾ <span>Dark Mode</span>
+        </button>
+
+        <a href="{{ url_for('admin') }}" class="home-link">
+            Dashboard
+        </a>
+
+    </div>
+
+</header>
+
+<main class="verify-container">
+
+    <div class="verify-card">
+
+        <h2>Verify Scanned Answer Sheet</h2>
+
+        <p>
+            Review the OCR suggestions below. Correct any incorrect
+            values before saving the marks.
+        </p>
+
+        {% if saved %}
+
+            <div class="success-message">
+                Marks saved successfully!
+                Status: Pending Admin Publication.
+            </div>
+
+            <div class="button-row">
+
+                <a href="{{ url_for('admin_marks') }}"
+                   class="save-button">
+                    View Admin Marks
+                </a>
+
+                <a href="{{ url_for('admin') }}"
+                   class="back-button">
+                    Admin Dashboard
+                </a>
+
+            </div>
+
+        {% else %}
+
+            {% if ocr_message %}
+
+                <div class="verify-note">
+                    {{ ocr_message }}
+                </div>
+
+            {% endif %}
+
+            <div class="verify-note">
+                OCR values are suggestions only.
+                Please verify every field manually before saving.
+            </div>
+
+            <form action="{{ url_for('verify_scan') }}"
+                  method="POST">
+
+                <input type="hidden"
+                       name="filename"
+                       value="{{ filename }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>Examination Type</label>
+
+                        <input type="text"
+                               name="exam_type"
+                               value="{{ form_data.get('exam_type', exam_type) if form_data else exam_type }}"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Register Number</label>
+
+                        <input type="text"
+                               name="register_number"
+                               maxlength="12"
+                               pattern="[0-9]{12}"
+                               value="{{ form_data.get('register_number', ocr_data.get('register_number', '')) if form_data else ocr_data.get('register_number', '') }}"
+                               required>
+
+                        <span class="ocr-label">
+                            OCR suggestion – verify carefully
+                        </span>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Student Name</label>
+
+                        <input type="text"
+                               name="student_name"
+                               value="{{ form_data.get('student_name', '') if form_data else '' }}"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Year</label>
+
+                        <input type="text"
+                               name="year"
+                               placeholder="e.g. 1, 2, 3, 4 or III"
+                               value="{{ form_data.get('year', ocr_data.get('year', '')) if form_data else ocr_data.get('year', '') }}">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Branch</label>
+
+                        <input type="text"
+                               name="branch"
+                               placeholder="e.g. CSE, IT, AI&DS"
+                               value="{{ form_data.get('branch', ocr_data.get('branch', '')) if form_data else ocr_data.get('branch', '') }}">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Section</label>
+
+                        <input type="text"
+                               name="section"
+                               placeholder="e.g. A, B"
+                               value="{{ form_data.get('section', ocr_data.get('section', '')) if form_data else ocr_data.get('section', '') }}">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Semester</label>
+
+                        <input type="text"
+                               name="semester"
+                               placeholder="e.g. 1–8 or V"
+                               value="{{ form_data.get('semester', ocr_data.get('semester', '')) if form_data else ocr_data.get('semester', '') }}">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Subject Code</label>
+
+                        <input type="text"
+                               name="subject_code"
+                               value="{{ form_data.get('subject_code', ocr_data.get('subject_code', '')) if form_data else ocr_data.get('subject_code', '') }}"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Subject Name</label>
+
+                        <input type="text"
+                               name="subject_name"
+                               value="{{ form_data.get('subject_name', ocr_data.get('subject_name', '')) if form_data else ocr_data.get('subject_name', '') }}"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="exam_date">
+                            Exam Date
+                        </label>
+
+                        <input type="date"
+                               id="exam_date"
+                               name="exam_date"
+                               value="{{ form_data.get('exam_date', ocr_data.get('exam_date', '')) if form_data else ocr_data.get('exam_date', '') }}">
+
+                    </div>
+
+                </div>
+
+                <h3 class="section-heading">
+                    Marks Verification
+                </h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>Part A Total (OCR)</label>
+
+                        <input type="text"
+                               value="{{ ocr_data.get('part_a_total', '') }}"
+                               readonly>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Question 6 (OCR)</label>
+
+                        <input type="text"
+                               value="{{ ocr_data.get('q6', '') }}"
+                               readonly>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Question 7 (OCR)</label>
+
+                        <input type="text"
+                               value="{{ ocr_data.get('q7', '') }}"
+                               readonly>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Question 8 (OCR)</label>
+
+                        <input type="text"
+                               value="{{ ocr_data.get('q8', '') }}"
+                               readonly>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Grand Total (OCR)</label>
+
+                        <input type="text"
+                               value="{{ ocr_data.get('grand_total', '') }}"
+                               readonly>
+
+                    </div>
+
+                </div>
+
+                <h3 class="section-heading">
+                    Confirm Final Marks
+                </h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>Marks Obtained</label>
+
+                        <input type="number"
+                               name="marks_obtained"
+                               min="0"
+                               step="0.01"
+                               value="{{ form_data.get('marks_obtained', ocr_data.get('grand_total', '')) if form_data else ocr_data.get('grand_total', '') }}"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Maximum Marks</label>
+
+                        <input type="number"
+                               name="maximum_marks"
+                               min="0.01"
+                               step="0.01"
+                               value="{{ form_data.get('maximum_marks', '100') if form_data else '100' }}"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="button-row">
+
+                    <button type="submit" class="save-button">
+                        Confirm and Save Marks
+                    </button>
+
+                    <a href="{{ url_for('admin') }}"
+                       class="back-button">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js', v=2) }}"></script>
+
+</body>
+</html>
