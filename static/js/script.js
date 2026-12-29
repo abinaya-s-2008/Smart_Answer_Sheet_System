@@ -1,4 +1,3 @@
-
 // ======================================
 // EXAM SCAN - GLOBAL THEME MANAGEMENT
 // ======================================
@@ -25,8 +24,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const isDark = document.body.classList.contains("dark");
 
         themeToggle.innerHTML = isDark
-            ? "☀ <span>Light Mode</span>"
-            : "☾ <span>Dark Mode</span>";
+            ? "☀"
+            : "☾";
     }
 
     // Initial button update
