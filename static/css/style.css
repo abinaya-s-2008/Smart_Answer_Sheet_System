@@ -330,6 +330,13 @@ footer {
     display: flex;
     align-items: center;
     gap: 18px;
+    flex-shrink: 0;
+}
+
+.nav-right a,
+.nav-right button {
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .home-link {
